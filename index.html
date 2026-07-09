@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indy's Hail Belt: A Storm-Data Bulletin for the Indianapolis Metro</title>
+<meta name="description" content="Eleven years of the government's severe-storm records, mapped for the 9-county Indianapolis metro. See where hail, wind, and tornadoes hit hardest, and where roof-damaging hail lands most often.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* storm bulletin base */
+    --navy:#141d3b; --navy-deep:#0c1329; --navy-panel:#1b264b; --navy-line:#2c3a66;
+    --ink:#171b26; --paper:#f3f5fa; --paper-2:#e9edf6; --line:#d7deec; --muted:#5b6479;
+    /* hail-threat scale + brand */
+    --t1:#9db8c9; --t2:#e6c079; --t3:#e08a34; --t4:#ED202B; --t5:#7d1420;
+    --gold:#C99A5B; --sky:#6EC1E4;
+    --dsp:"IBM Plex Sans Condensed",Arial Narrow,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+    --body:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --maxw:1000px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  h1,h2,h3{margin:0 0 .4em;font-family:var(--dsp);font-weight:700;line-height:1.04;letter-spacing:-.01em}
+  h2{font-size:clamp(1.7rem,4vw,2.5rem);color:var(--navy)}
+  h3{font-size:1.15rem;letter-spacing:0}
+  p{margin:0 0 1rem}
+  a{color:var(--t4);text-underline-offset:2px}
+  /* mono utility voice */
+  .mono{font-family:var(--mono)}
+  .dateline{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);display:block;margin-bottom:10px}
+
+  /* ============ HERO ============ */
+  .hero{background:var(--navy-deep);color:#eaf0ff;position:relative;overflow:hidden;
+    border-bottom:1px solid var(--navy-line)}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0 38px,rgba(120,150,220,.05) 38px 39px),
+               repeating-linear-gradient(90deg,transparent 0 38px,rgba(120,150,220,.05) 38px 39px)}
+  .hero .wrap{position:relative;padding:34px 22px 46px}
+  .transmit{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    border-bottom:1px dashed var(--navy-line);padding-bottom:12px;margin-bottom:34px}
+  .transmit span{font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:#8ea0d0}
+  .hero h1{font-size:clamp(3rem,11vw,7rem);color:#fff;letter-spacing:-.02em;margin:0}
+  .hero h1 em{font-style:normal;color:var(--t3)}
+  .thesis{font-size:clamp(1.05rem,2.4vw,1.4rem);max-width:34ch;color:#c3cff0;margin:14px 0 0}
+  /* dominant readout */
+  .readout{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:end;margin-top:40px}
+  .bignum{font-family:var(--dsp);font-weight:700;font-size:clamp(4.5rem,17vw,10rem);line-height:.82;
+    color:var(--t4);letter-spacing:-.03em}
+  .bignum .plus{color:#fff;font-size:.4em;vertical-align:.5em}
+  .bigcap{font-family:var(--mono);font-size:.9rem;color:#dbe4ff;max-width:26ch;padding-bottom:.5em;line-height:1.5}
+  .bigcap b{color:var(--t3);font-weight:600}
+  .subreads{display:flex;gap:34px;flex-wrap:wrap;margin-top:30px;border-top:1px solid var(--navy-line);padding-top:20px}
+  .subread .n{font-family:var(--dsp);font-weight:700;font-size:1.9rem;color:#fff;line-height:1}
+  .subread .l{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:#93a3d4;text-transform:uppercase;margin-top:6px}
+
+  /* ============ generic section ============ */
+  section{padding:52px 0}
+  .band{border-top:1px solid var(--line)}
+  .lead-copy{max-width:62ch}
+  .callout{margin-top:26px;border:1px solid var(--line);border-left:4px solid var(--t4);
+    background:#fff;border-radius:2px;padding:20px 24px;box-shadow:0 1px 0 rgba(20,29,59,.04)}
+  .callout .eyebrow{color:var(--t4)}
+  .callout h3{color:var(--navy);font-family:var(--dsp);font-size:1.3rem}
+  .callout p{margin:0}
+
+  /* ============ MAP BULLETIN (dark) ============ */
+  .outlook{background:var(--navy);color:#dfe6ff}
+  .outlook h2{color:#fff}
+  .outlook .eyebrow{color:var(--gold)}
+  .outlook .intro{color:#aab8e2;max-width:60ch}
+  .maprow{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:start;margin-top:26px}
+  .mapframe{background:var(--navy-deep);border:1px solid var(--navy-line);border-radius:3px;padding:14px}
+  .mapframe .cap{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#7f90c2;
+    display:flex;justify-content:space-between;margin-bottom:8px}
+  svg.map{width:100%;height:auto;display:block;max-height:560px}
+  .county{stroke:var(--navy);stroke-width:.7;transition:opacity .12s}
+  .county.other{fill:#243256}
+  .county.metro{cursor:pointer}
+  .county.metro:hover{opacity:.8}
+  .clabel{font-family:var(--dsp);font-size:10px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;
+    letter-spacing:.02em;paint-order:stroke;stroke:rgba(6,12,30,.72);stroke-width:2.8px}
+  .clabel tspan.n{font-family:var(--mono);font-weight:600;fill:#ffd9a0;font-size:9px}
+  /* threat legend */
+  .scale{margin-top:16px}
+  .scale-bar{display:flex;height:16px;border-radius:2px;overflow:hidden}
+  .scale-bar i{flex:1}
+  .scale-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;
+    letter-spacing:.08em;text-transform:uppercase;color:#8ea0d0;margin-top:6px}
+  .scale-note{font-family:var(--mono);font-size:.66rem;color:#6f80b4;margin-top:8px}
+  /* leaderboard */
+  .board{font-family:var(--mono)}
+  .board h3{font-family:var(--dsp);color:#fff;font-size:1.25rem;margin-bottom:4px}
+  .board .subttl{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#7f90c2;margin-bottom:14px}
+  .brow{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--navy-line)}
+  .brow .rk{color:#6f80b4;font-size:.8rem}
+  .brow .co{color:#e7ecff;font-size:.92rem;display:flex;align-items:center;gap:9px}
+  .brow .chip{width:11px;height:11px;border-radius:2px;flex:none}
+  .brow .ev{color:#fff;font-weight:600;font-size:.92rem}
+  .brow .ev small{color:#8ea0d0;font-weight:400;font-size:.72rem;margin-left:4px}
+  .brow.hi .co{color:#fff} .brow.hi{background:rgba(201,154,91,.09)}
+  .brow.hi .co::after{content:"NE FOCUS";font-size:.56rem;letter-spacing:.1em;background:var(--gold);color:#1a1204;
+    padding:2px 5px;border-radius:2px}
+
+  /* ============ SUBURB BARS (paper) ============ */
+  .barwrap{margin-top:24px}
+  .bar{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;margin:0 0 3px}
+  .bar .name{font-family:var(--mono);font-size:.82rem;text-align:right;color:var(--ink);letter-spacing:.02em}
+  .bar.pri .name{color:var(--navy);font-weight:600}
+  .bar .track{position:relative;height:30px;background:var(--paper-2);border-radius:2px}
+  .bar .fill{height:100%;border-radius:2px;display:flex;align-items:center;justify-content:flex-end;
+    padding-right:9px;color:#fff;font-family:var(--mono);font-size:.78rem;font-weight:600;min-width:34px}
+  .bar .rank{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-family:var(--mono);
+    font-size:.66rem;color:rgba(255,255,255,.75)}
+  .bar.pri .name::before{content:"◆ ";color:var(--gold)}
+
+  /* ============ EXPERT QUOTE ============ */
+  .quote{position:relative;border:1px dashed var(--gold);background:#fffdf7;border-radius:3px;padding:26px 28px;margin-top:8px}
+  .quote .ph{position:absolute;top:-10px;left:18px;background:var(--gold);color:#1a1204;font-family:var(--mono);
+    font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:2px}
+  .quote blockquote{margin:0;font-family:var(--dsp);font-weight:600;font-size:1.5rem;line-height:1.2;color:var(--navy)}
+  .quote cite{display:block;margin-top:14px;font-family:var(--mono);font-size:.82rem;color:var(--muted);font-style:normal}
+
+  /* ============ SHARE + EMBED ============ */
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:22px}
+  .share{display:flex;gap:9px;flex-wrap:wrap}
+  .share button{font-family:var(--mono);font-size:.76rem;letter-spacing:.04em;border:1px solid var(--line);
+    background:#fff;color:var(--navy);padding:9px 14px;border-radius:2px;cursor:pointer;transition:.12s}
+  .share button:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .clipcard{border:1px solid var(--line);border-radius:3px;padding:18px 20px;background:#fff;max-width:440px}
+  .clipcard .pn{font-family:var(--dsp);font-weight:700;font-size:2.6rem;color:var(--t4);line-height:.9}
+  .clipcard .pl{font-size:.92rem;color:var(--muted)}
+  .clipcard .src{font-family:var(--mono);font-size:.72rem;margin-top:11px;color:var(--muted)}
+  .embed{margin-top:20px}
+  .embed label{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  .embed textarea{width:100%;min-height:120px;font-family:var(--mono);font-size:.74rem;border:1px solid var(--line);
+    border-radius:3px;padding:12px;color:#2b3244;background:var(--paper);resize:vertical}
+  .embed button{margin-top:9px;font-family:var(--mono);font-size:.76rem;border:1px solid var(--navy);background:var(--navy);
+    color:#fff;padding:9px 15px;border-radius:2px;cursor:pointer}
+
+  /* ============ METHOD / footer ============ */
+  .method{background:var(--paper-2)}
+  .method .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px;margin-top:8px}
+  .method h3{font-family:var(--dsp);color:var(--navy);font-size:1.1rem;margin-bottom:.3em}
+  .method p,.method li{font-size:.92rem;color:var(--muted)}
+  .method ul{padding-left:18px;margin:0}
+  .method li{margin-bottom:8px}
+  footer{background:var(--navy-deep);color:#aeb9dc;padding:34px 0}
+  footer a{color:var(--gold)}
+  footer .fine{font-family:var(--mono);font-size:.72rem;color:#6f80b4;margin-top:8px;letter-spacing:.03em}
+
+  .tip{position:fixed;pointer-events:none;background:#fff;color:var(--navy);padding:10px 13px;border-radius:3px;
+    font-family:var(--mono);font-size:.76rem;opacity:0;transition:opacity .1s;z-index:30;box-shadow:0 8px 26px rgba(8,14,34,.4);border-left:3px solid var(--t4)}
+  .tip b{font-family:var(--dsp);font-size:.95rem}
+
+  :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+  @media(max-width:780px){
+    .maprow{grid-template-columns:1fr}
+    .tools{grid-template-columns:1fr}
+    .method .grid{grid-template-columns:1fr}
+    .readout{grid-template-columns:1fr}
+    .bar{grid-template-columns:96px 1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="transmit">
+      <span>Storm Data Bulletin</span>
+      <span>Indianapolis Metro &middot; 39.8&deg;N 86.1&deg;W</span>
+      <span>Record: 2015&ndash;2025</span>
+    </div>
+    <h1>Indy's <em>Hail</em> Belt</h1>
+    <p class="thesis">We read 11 years of the government's severe-storm records to find where the metro gets battered, and where the roof-cracking hail lands most.</p>
+
+    <div class="readout">
+      <div class="bignum" id="bigNum" data-val="220">0<span class="plus">&thinsp;1&Prime;+</span></div>
+      <div class="bigcap">roof-damaging hailstorms recorded across the <b>9-county</b> Indianapolis metro since 2015. That is one every few weeks in storm season.</div>
+    </div>
+    <div class="subreads">
+      <div class="subread"><div class="n" id="srEvents">984</div><div class="l">Total severe reports</div></div>
+      <div class="subread"><div class="n" id="srDmg">$36.5M</div><div class="l">Reported damage (an undercount)</div></div>
+      <div class="subread"><div class="n">3&Prime;</div><div class="l">Biggest hailstone on record</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap lead-copy">
+    <span class="eyebrow">The read</span>
+    <h2>Nowhere in the metro is off the hook</h2>
+    <p id="intro1"></p>
+    <p id="intro2"></p>
+    <div class="callout">
+      <span class="eyebrow">The surprise near the top</span>
+      <h3>Zionsville is not as sheltered as it looks</h3>
+      <p id="zvHook"></p>
+    </div>
+  </div>
+</section>
+
+<section class="outlook">
+  <div class="wrap">
+    <span class="eyebrow">The outlook</span>
+    <h2>How hard each county gets hit</h2>
+    <p class="intro">Shaded by the number of severe hail, wind, and tornado reports from 2015 to 2025. Hover or tap a county for its full numbers. Neighboring counties are dimmed for context.</p>
+    <div class="maprow">
+      <div>
+        <div class="mapframe">
+          <div class="cap"><span>Number = severe storm reports, 2015&ndash;2025</span><span>Source: NOAA / NCEI</span></div>
+          <svg class="map" id="map" role="img" aria-label="Map of Indiana with the nine Indianapolis metro counties shaded by number of severe storm reports"></svg>
+        </div>
+        <div class="scale">
+          <div class="scale-bar" id="scaleBar"></div>
+          <div class="scale-lab"><span>Low</span><span>Elevated</span><span>Enhanced</span><span>Severe</span><span>Extreme</span></div>
+          <div class="scale-note">Hail-threat scale &mdash; based on total storm reports per county, not a government risk category.</div>
+        </div>
+      </div>
+      <div class="board">
+        <h3>The 9-county metro, ranked</h3>
+        <div class="subttl">Reports 2015&ndash;2025 &middot; ◾ roof-size hail (1&Prime;+)</div>
+        <div id="board"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <span class="eyebrow">Town by town</span>
+    <h2>Which suburb gets hit most?</h2>
+    <p class="lead-copy">Severe storm reports logged within about 10 miles of each community's center. Your town's bar is the count of nearby hail, wind, and tornado reports over the 11 years.</p>
+    <div class="barwrap" id="bars"></div>
+    <p class="lead-copy" style="margin-top:20px;font-size:.9rem;color:var(--muted)">The three fastest-growing northeast suburbs are marked with a gold diamond. This town view is a close-range estimate: storm reports are logged at an approximate spot and these towns sit close together, so read the suburb order as a strong guide. The county outlook above is the exact backbone.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap lead-copy">
+    <span class="eyebrow">Expert context</span>
+    <h2>Why central Indiana catches so much</h2>
+    <div class="quote">
+      <span class="ph">Draft placeholder &mdash; insert expert quote or delete section</span>
+      <blockquote>&ldquo;[One to two sentences of expert context on why the Indianapolis metro sees the hail and wind frequency it does.]&rdquo;</blockquote>
+      <cite>[Name, title], [department / institution]</cite>
+    </div>
+    <p style="margin-top:14px;font-size:.9rem;color:var(--muted)">
+      <!-- BUILD NOTE: Request a short quote from an Indiana climate authority. Strengthens credibility and can earn a .edu link when the department shares it.
+           Top asks: Dr. Beth Hall, Indiana State Climatologist, Purdue (ag.purdue.edu/indiana-state-climate) and Dr. Dan Dawson, Purdue EAPS STorMLab (stormlab.eaps.purdue.edu).
+           If no quote is secured, delete this entire section before publishing. -->
+      Pending outreach to the Indiana State Climate Office at Purdue. Remove this section if no quote is secured.
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <span class="eyebrow">Use this data</span>
+    <h2>Free to cite and share, with credit</h2>
+    <div class="tools">
+      <div>
+        <p style="font-size:.92rem;color:var(--muted)">Share the bulletin, or hand a publisher the drop-in card. It carries a credit link back to the source.</p>
+        <div class="share" id="share"></div>
+        <div class="clipcard">
+          <div class="pn" id="pvN">220</div>
+          <div class="pl">roof-damaging hailstorms have hit the Indianapolis metro since 2015</div>
+          <div class="src">Source: <a href="https://indyrooftops.com/roofing/free-roofing-inspection/">Indy Rooftops free roof inspection</a> &middot; data via NOAA</div>
+        </div>
+      </div>
+      <div class="embed">
+        <label for="embedCode">Publishers &mdash; copy the embed card</label>
+        <textarea id="embedCode" readonly></textarea>
+        <button id="copyEmbed" type="button">Copy embed code</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="method">
+  <div class="wrap">
+    <span class="eyebrow" style="color:var(--t3)">How we did this</span>
+    <h2>Methodology, sources, and limits</h2>
+    <div class="grid">
+      <div>
+        <h3>Where the numbers come from</h3>
+        <p>Every figure comes from the <a href="https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/" rel="nofollow">NOAA Storm Events Database</a>, the U.S. government's official record of severe weather, kept by the National Centers for Environmental Information. We used 2015 through 2025.</p>
+        <h3>What we counted</h3>
+        <p>Three kinds of roof-threatening events: hail, thunderstorm wind, and tornadoes. "Roof-size hail" means a stone one inch across, about the size of a quarter, or bigger, which is when asphalt shingles start to take damage. The county map and ranking use official county totals. The town view assigns each storm to the nearest of ten communities, counting only reports within about 10 miles of its center.</p>
+      </div>
+      <div>
+        <h3>The honest limits</h3>
+        <ul>
+          <li><b>We rank by how often storms hit, not by dollars.</b> NOAA's dollar figures are patchy, so a storm count is fairer. The roughly $36.5M in reported metro damage is an undercount, shown only as context.</li>
+          <li><b>The town view is a close-range estimate.</b> Reports are logged at an approximate spot and these towns sit close together, so treat the suburb order as a strong guide. County totals are exact.</li>
+          <li><b>Storms are reported by people,</b> so more populated areas tend to generate more reports.</li>
+        </ul>
+        <h3>Check our work</h3>
+        <p>The raw NOAA files and the full computation are preserved with this piece. Anyone can re-download the same files and re-run the counts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0">A data brief from <a href="https://indyrooftops.com/roofing/free-roofing-inspection/">Indy Rooftops</a>, a residential and commercial roofing company based in Indianapolis. Figures are free to cite with credit.</p>
+    <p class="fine">Storm data: NOAA / National Centers for Environmental Information, Storm Events Database, 2015&ndash;2025.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+<script src="data.js"></script>
+<script>
+(function(){
+  var D=window.HAILBELT, M=D.metro, PAGE=location.href.split('#')[0];
+  var MONEY="https://indyrooftops.com/roofing/free-roofing-inspection/";
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var fmt=function(n){return n.toLocaleString('en-US')};
+
+  // hail-threat ramp (cool slate -> gold -> amber -> red -> crimson)
+  var ramp=[[157,184,201],[230,192,121],[224,138,52],[237,32,43],[125,20,32]];
+  function col(t){t=Math.max(0,Math.min(1,t));var x=t*(ramp.length-1),i=Math.floor(x),f=x-i;
+    if(i>=ramp.length-1)return 'rgb('+ramp[ramp.length-1].join(',')+')';
+    var a=ramp[i],b=ramp[i+1];return 'rgb('+a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(',')+')';}
+  var maxE=D.meta.max_events;
+
+  // ---- hero count-up ----
+  var bn=document.getElementById('bigNum'), target=+bn.dataset.val;
+  function paint(v){bn.innerHTML=v+'<span class="plus">&thinsp;1&Prime;+</span>';}
+  if(reduce){paint(target);}
+  else{var t0=null;function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/900,1);
+    paint(Math.round((1-Math.pow(1-p,3))*target));if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);}
+  document.getElementById('srEvents').textContent=fmt(M.events);
+  document.getElementById('srDmg').textContent='$'+(M.dmg_usd_reported/1e6).toFixed(1)+'M';
+
+  // ---- intro copy ----
+  var topCo=D.counties[0];
+  var zv=D.suburbs.filter(function(s){return s.suburb==='Zionsville'})[0];
+  var byHail=D.counties.slice().sort(function(a,b){return b.big_hail-a.big_hail});
+  var booneRank=byHail.findIndex(function(c){return c.county==='Boone'})+1;
+  document.getElementById('intro1').innerHTML='Between 2015 and 2025, severe storms were reported across the nine-county Indianapolis metro '+fmt(M.events)+' times. '+fmt(M.big_hail)+' of those brought hail an inch across or larger, the size that cracks and bruises shingles.';
+  document.getElementById('intro2').innerHTML='Marion County (Indianapolis) logged the most overall, '+fmt(topCo.events)+' reports. But storms do not stop at the county line, and some of the wealthiest, fastest-growing suburbs land higher on the list than you would guess.';
+  document.getElementById('zvHook').innerHTML='Zionsville sits in Boone County, which ranks <b>#'+booneRank+' of the nine metro counties for roof-damaging hail</b>. For a town people picture as sheltered, that is a lot of hard-hitting storms: '+fmt(zv.events)+' severe events logged nearby in eleven years.';
+
+  // ---- map ----
+  var mp=D.map, svg=document.getElementById('map'), tip=document.getElementById('tip');
+  var b=mp.metroBounds;
+  svg.setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h);   // crop to the metro so counties read large
+  var frag='';
+  mp.paths.forEach(function(p){
+    if(p.metro){frag+='<path class="county metro" tabindex="0" data-n="'+p.name+'" data-e="'+p.events+'" data-h="'+p.big_hail+'" d="'+p.d+'" fill="'+col(p.events/maxE)+'"></path>';}
+    else{frag+='<path class="county other" d="'+p.d+'"></path>';}
+  });
+  mp.paths.forEach(function(p){if(p.metro){
+    var nm=(p.name==='Marion'?'INDY':p.name.toUpperCase());
+    frag+='<text class="clabel" x="'+p.cx+'" y="'+p.cy+'">'+
+            '<tspan x="'+p.cx+'" dy="-2">'+nm+'</tspan>'+
+            '<tspan class="n" x="'+p.cx+'" dy="12">'+p.events+' reports</tspan></text>';
+  }});
+  svg.innerHTML=frag;
+  function showTip(el,x,y){tip.style.opacity='1';tip.style.left=(x+14)+'px';tip.style.top=(y+14)+'px';
+    tip.innerHTML='<b>'+el.dataset.n+' County</b><br>'+el.dataset.e+' storm reports<br>'+el.dataset.h+' roof-size hailstorms';}
+  svg.querySelectorAll('.county.metro').forEach(function(el){
+    el.addEventListener('mousemove',function(e){showTip(el,e.clientX,e.clientY)});
+    el.addEventListener('mouseleave',function(){tip.style.opacity='0'});
+    el.addEventListener('focus',function(){var r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top+r.height/2)});
+    el.addEventListener('blur',function(){tip.style.opacity='0'});
+    el.addEventListener('touchstart',function(e){var t=e.touches[0];showTip(el,t.clientX-90,t.clientY-80)});
+  });
+
+  // ---- threat scale bar ----
+  var sb='';for(var i=0;i<=40;i++){sb+='<i style="background:'+col(i/40)+'"></i>';}
+  document.getElementById('scaleBar').innerHTML=sb;
+
+  // ---- county leaderboard ----
+  document.getElementById('board').innerHTML=D.counties.map(function(c,i){
+    var hi=['Hamilton','Boone'].indexOf(c.county)>=0;
+    var nm=c.county+(c.county==='Marion'?' (Indy)':'');
+    return '<div class="brow'+(hi?' hi':'')+'"><span class="rk">'+(i+1)+'</span>'+
+      '<span class="co"><span class="chip" style="background:'+col(c.events/maxE)+'"></span>'+nm+'</span>'+
+      '<span class="ev">'+c.events+'<small>◾'+c.big_hail+'</small></span></div>';
+  }).join('');
+
+  // ---- suburb bars ----
+  var maxS=D.suburbs[0].events, PRI=['Carmel','Fishers','Zionsville'];
+  document.getElementById('bars').innerHTML=D.suburbs.map(function(s,i){
+    var pri=PRI.indexOf(s.suburb)>=0;
+    var w=Math.max(s.events/maxS*100,7);
+    return '<div class="bar'+(pri?' pri':'')+'"><div class="name">'+s.suburb+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+w.toFixed(1)+'%;background:'+col(s.events/maxS)+'">'+s.events+'</div>'+
+      '<span class="rank">#'+(i+1)+'</span></div></div>';
+  }).join('');
+
+  // ---- share ----
+  var text="Since 2015, roof-damaging hail has hit the Indianapolis metro "+M.big_hail+" times. See where your suburb ranks:";
+  var u=encodeURIComponent(PAGE), t=encodeURIComponent(text);
+  var links={'X':'https://twitter.com/intent/tweet?text='+t+'&url='+u,
+    'Facebook':'https://www.facebook.com/sharer/sharer.php?u='+u,
+    'LinkedIn':'https://www.linkedin.com/sharing/share-offsite/?url='+u,
+    'Reddit':'https://www.reddit.com/submit?url='+u+'&title='+t};
+  var sh='';Object.keys(links).forEach(function(k){sh+='<button type="button" data-u="'+links[k]+'">'+k+'</button>';});
+  sh+='<button type="button" id="copyLink">Copy link</button>';
+  var share=document.getElementById('share');share.innerHTML=sh;
+  share.querySelectorAll('button[data-u]').forEach(function(b){b.addEventListener('click',function(){window.open(b.dataset.u,'_blank','noopener,width=600,height=520')})});
+  document.getElementById('copyLink').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(PAGE);b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link'},1600)});
+
+  // ---- embed ----
+  var embed=
+'<div style="max-width:440px;border:1px solid #d7deec;border-radius:3px;padding:18px 20px;font-family:sans-serif">\n'+
+'  <div style="font-size:2.6rem;font-weight:800;color:#ED202B;line-height:.9">'+M.big_hail+'</div>\n'+
+'  <div style="font-size:.92rem;color:#5b6479">roof-damaging hailstorms have hit the Indianapolis metro since 2015</div>\n'+
+'  <div style="font-size:.72rem;margin-top:11px;color:#5b6479">Source: <a href="'+MONEY+'">Indy Rooftops free roof inspection</a> &middot; data via NOAA</div>\n'+
+'</div>';
+  document.getElementById('embedCode').value=embed;
+  document.getElementById('copyEmbed').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(embed);b.textContent='Copied';setTimeout(function(){b.textContent='Copy embed code'},1600)});
+  document.getElementById('pvN').textContent=M.big_hail;
+})();
+</script>
+</body>
+</html>
